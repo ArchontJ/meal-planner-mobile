@@ -63,8 +63,14 @@ export function MealCard({
   }
 
   return (
-    <View style={{ borderRadius: 16, backgroundColor: theme.colors.surfaceContainerLow, overflow: "hidden" }}>
-      <TouchableRipple onPress={onOpen} accessibilityRole="button" accessibilityHint={t("mobile.plan.openCooking")}>
+    // No overflow: "hidden" here: on Android it left the card's content undrawn; the ripple has its own corners.
+    <View style={{ borderRadius: 16, backgroundColor: theme.colors.surfaceContainerLow }}>
+      <TouchableRipple
+        onPress={onOpen}
+        accessibilityRole="button"
+        accessibilityHint={t("mobile.plan.openCooking")}
+        style={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+      >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 6 }}>
           <Text variant="titleSmall" style={{ flex: 1 }}>
             {label}
