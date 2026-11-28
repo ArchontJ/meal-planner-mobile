@@ -51,7 +51,16 @@
       "count_one": "{{count}} recipe",
       "count_other": "{{count}} recipes",
       "cook": "Cook",
-      "source": "Source"
+      "source": "Source",
+      "relative": {
+        "today": "today",
+        "tomorrow": "tomorrow",
+        "yesterday": "yesterday",
+        "inDays_one": "in {{count}} day",
+        "inDays_other": "in {{count}} days",
+        "daysAgo_one": "{{count}} day ago",
+        "daysAgo_other": "{{count}} days ago"
+      }
     },
     "shopping": {
       "next3": "Next 3 days",

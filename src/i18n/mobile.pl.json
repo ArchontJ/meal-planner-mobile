@@ -53,7 +53,20 @@
       "count_many": "{{count}} przepisów",
       "count_other": "{{count}} przepisu",
       "cook": "Gotuj",
-      "source": "Źródło"
+      "source": "Źródło",
+      "relative": {
+        "today": "dzisiaj",
+        "tomorrow": "jutro",
+        "yesterday": "wczoraj",
+        "inDays_one": "za {{count}} dzień",
+        "inDays_few": "za {{count}} dni",
+        "inDays_many": "za {{count}} dni",
+        "inDays_other": "za {{count}} dnia",
+        "daysAgo_one": "{{count}} dzień temu",
+        "daysAgo_few": "{{count}} dni temu",
+        "daysAgo_many": "{{count}} dni temu",
+        "daysAgo_other": "{{count}} dnia temu"
+      }
     },
     "shopping": {
       "next3": "Najbliższe 3 dni",

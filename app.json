@@ -2,7 +2,7 @@
   "expo": {
     "name": "Meal Planner",
     "slug": "mealplanner",
-    "version": "1.3.0-rc.2",
+    "version": "1.3.0-rc.3",
     "scheme": "mealplanner",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -20,7 +20,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 16
+      "versionCode": 17
     },
     "plugins": [
       "expo-router",

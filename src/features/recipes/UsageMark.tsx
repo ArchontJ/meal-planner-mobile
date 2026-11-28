@@ -15,9 +15,19 @@ export function UsageMark({ usage, today }: { usage: RecipeUsage | undefined; to
   const mark = usageMark(usage, today);
   if (mark === "none" || !usage) return null;
 
-  const rtf = new Intl.RelativeTimeFormat(i18n.language === "pl" ? "pl" : "en", { numeric: "auto" });
+  // Hermes (Android) has no Intl.RelativeTimeFormat, so "jutro" / "12 dni temu" come from i18next plurals.
+  const relative = (days: number) =>
+    days === 0
+      ? t("mobile.recipes.relative.today")
+      : days === 1
+        ? t("mobile.recipes.relative.tomorrow")
+        : days === -1
+          ? t("mobile.recipes.relative.yesterday")
+          : days > 0
+            ? t("mobile.recipes.relative.inDays", { count: days })
+            : t("mobile.recipes.relative.daysAgo", { count: -days });
   const when = (date: ISODate) =>
-    `${rtf.format(daysBetween(today, date), "day")} (${formatDate(date, i18n.language, { day: "numeric", month: "numeric" })})`;
+    `${relative(daysBetween(today, date))} (${formatDate(date, i18n.language, { day: "numeric", month: "numeric" })})`;
   const last = usage.lastDate ? t("recipes.usage.last", { when: when(usage.lastDate) }) : null;
   const next = usage.nextDate ? t("recipes.usage.next", { when: when(usage.nextDate) }) : null;
   // "Planned" because of today (last = today) or a day within a week (next); "recent" = last.
