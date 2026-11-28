@@ -20,6 +20,10 @@ export const SHARED_FILES = [
   "src/lib/labels.ts",
   "src/features/shopping/aggregate.ts",
   "src/features/plan/model.ts",
+  "src/features/plan/fit.ts",
+  "src/features/plan/week.ts",
+  "src/features/plan/shareText.ts",
+  "src/features/recipes/usage.ts",
   "src/features/recipes/filter.ts",
   "src/features/products/categoryOrder.ts",
   // Recipe import rules (format, unit grams, product matching, building the recipe), used by "recipe from a photo".

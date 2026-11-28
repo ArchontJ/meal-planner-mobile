@@ -8,6 +8,7 @@ import {
   fetchAllRecipeDetails,
   myRecipesOptions,
   recipeDetailKey,
+  recipeUsageOptions,
   savedIdsOptions,
   sharedIngredientsOptions,
   sharedRecipesOptions,
@@ -46,6 +47,7 @@ export function useOfflinePrefetch() {
         queryClient.prefetchQuery(productCategoriesOptions(userId)),
         queryClient.prefetchQuery(myProductsOptions(userId)),
         queryClient.prefetchQuery(myRecipesOptions(userId)),
+        queryClient.prefetchQuery(recipeUsageOptions(userId, today())),
         queryClient.prefetchQuery(sharedRecipesOptions(userId)),
         fetchAllRecipeDetails().then((recipes) => {
           for (const r of recipes) queryClient.setQueryData(recipeDetailKey(userId, r.id), r);

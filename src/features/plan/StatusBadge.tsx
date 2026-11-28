@@ -5,7 +5,7 @@ import type { Status } from "@/lib/goals";
 import { useAppTheme, type AppTheme } from "@/theme/theme";
 
 // Status always comes with an icon and a word, never colour alone.
-const ICON: Record<Status, keyof typeof MaterialCommunityIcons.glyphMap> = {
+export const STATUS_ICON: Record<Status, keyof typeof MaterialCommunityIcons.glyphMap> = {
   ok: "check-circle-outline",
   under: "alert-circle-outline",
   over: "alert-outline",
@@ -24,7 +24,7 @@ export function StatusBadge({ status, label }: { status: Status; label: string }
   const color = statusColor(status, theme);
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-      <MaterialCommunityIcons name={ICON[status]} size={16} color={color} />
+      <MaterialCommunityIcons name={STATUS_ICON[status]} size={16} color={color} />
       <Text variant="labelMedium" style={{ color }}>
         {label}
       </Text>

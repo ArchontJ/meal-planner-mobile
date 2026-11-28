@@ -3,6 +3,8 @@ import { useAuth } from "@/lib/auth";
 import { parsePending, type PendingIngredient } from "@/features/plan/model";
 import { productMacros, sumMacros, type Macros } from "@/lib/nutrition";
 import { supabase } from "@/lib/supabase";
+import type { RecipeUsage } from "@/features/recipes/usage";
+import type { ISODate } from "@/lib/dates";
 import type { Tables } from "@/types/database";
 
 // Read-only subset of the desktop's recipes api, plus bookmarks on shared recipes.
@@ -254,4 +256,26 @@ export function useToggleSavedSharedRecipe() {
     onError: (_error, _vars, context) => queryClient.setQueryData(key, context?.previous),
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
+}
+
+// ---------------------------------------------------------------------------
+// "Last used in the plan" per recipe (RPC recipe_usage, desktop migration 14)
+// ---------------------------------------------------------------------------
+export const recipeUsageOptions = (userId: string | undefined, today: ISODate) =>
+  queryOptions({
+    // Under "meals" like on the desktop, so refreshing the plan refreshes it too.
+    queryKey: ["meals", userId, "recipe_usage", today],
+    enabled: Boolean(userId),
+    // An array, not a Map: the query cache is saved on the phone as JSON (offline).
+    queryFn: async (): Promise<[string, RecipeUsage][]> => {
+      const { data, error } = await supabase.rpc("recipe_usage", { p_today: today });
+      if (error) throw error;
+      return data.map((r) => [r.recipe_id, { lastDate: r.last_date, nextDate: r.next_date }]);
+    },
+  });
+
+const toUsageMap = (rows: [string, RecipeUsage][]) => new Map(rows);
+
+export function useRecipeUsage(today: ISODate) {
+  return useQuery({ ...recipeUsageOptions(useUserId(), today), select: toUsageMap });
 }

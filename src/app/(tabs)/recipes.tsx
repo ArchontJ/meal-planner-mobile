@@ -6,6 +6,7 @@ import { ActivityIndicator, Badge, HelperText, IconButton, Searchbar, SegmentedB
 import { useMealSlots } from "@/features/plan/api";
 import {
   useMyRecipes,
+  useRecipeUsage,
   useSavedSharedRecipeIds,
   useSharedRecipes,
   useToggleSavedSharedRecipe,
@@ -16,6 +17,7 @@ import { SelectChip } from "@/components/SelectChip";
 import { FilterSheet } from "@/features/recipes/FilterSheet";
 import { filterAndSortRecipes, splitSaved, type RecipeSortKey } from "@/features/recipes/filter";
 import { RecipeCard } from "@/features/recipes/RecipeCard";
+import { today } from "@/lib/dates";
 import { mealSlotLabel } from "@/lib/labels";
 import { useRefreshOnFocus } from "@/lib/useRefreshOnFocus";
 import { useAppTheme } from "@/theme/theme";
@@ -35,6 +37,8 @@ export default function RecipesScreen() {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const mine = useMyRecipes();
+  const todayDate = today();
+  const usage = useRecipeUsage(todayDate);
   const shared = useSharedRecipes();
   const savedIds = useSavedSharedRecipeIds();
   const toggleSaved = useToggleSavedSharedRecipe();
@@ -165,6 +169,8 @@ export default function RecipesScreen() {
                 macros={item.recipe.macros}
                 tags={item.recipe.tags}
                 pendingCount={item.recipe.pendingCount}
+                usage={usage.data?.get(item.recipe.id)}
+                today={todayDate}
                 onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: item.recipe.id } })}
               />
             ) : (

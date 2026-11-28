@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { Avatar, IconButton, Text, TouchableRipple } from "react-native-paper";
+import { UsageMark } from "@/features/recipes/UsageMark";
+import type { RecipeUsage } from "@/features/recipes/usage";
+import type { ISODate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
 import { formatKcal, type Macros } from "@/lib/nutrition";
 import { useAppTheme } from "@/theme/theme";
@@ -12,6 +15,8 @@ export function RecipeCard({
   tags,
   author,
   pendingCount = 0,
+  usage,
+  today,
   saved,
   onToggleSaved,
   onPress,
@@ -22,6 +27,9 @@ export function RecipeCard({
   author?: { name: string | null; avatarUrl: string | null };
   /** "Do uzupełnienia" lines; shown as a badge. */
   pendingCount?: number;
+  /** "Last used in the plan" (own recipes); needs `today`. */
+  usage?: RecipeUsage;
+  today?: ISODate;
   saved?: boolean;
   onToggleSaved?: () => void;
   onPress: () => void;
@@ -58,6 +66,7 @@ export function RecipeCard({
           {formatKcal(macros.kcal)} kcal · {t("macros.proteinShort")} {g(macros.protein)} · {t("macros.fatShort")}{" "}
           {g(macros.fat)} · {t("macros.carbsShort")} {g(macros.carbs)}
         </Text>
+        {today && <UsageMark usage={usage} today={today} />}
         {pendingCount > 0 && (
           <View
             style={{
