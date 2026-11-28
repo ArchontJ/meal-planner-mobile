@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { FAB, ProgressBar, Text, TouchableRipple } from "react-native-paper";
 import { rangeLabel, useMyLists } from "@/features/shopping/helpers";
+import { listCounts } from "@/features/shopping/rows";
 import type { ShoppingList } from "@/features/shopping/store";
 import { useAppTheme } from "@/theme/theme";
 
@@ -11,7 +12,10 @@ export default function ShoppingScreen() {
   const { t } = useTranslation();
   const theme = useAppTheme();
   const lists = useMyLists();
-  const active = lists.find((l) => l.items.some((i) => !i.bought));
+  const active = lists.find((l) => {
+    const { bought, total } = listCounts(l);
+    return bought < total;
+  });
   const others = lists.filter((l) => l !== active);
 
   return (
@@ -49,8 +53,7 @@ export default function ShoppingScreen() {
 function ListCard({ list, highlighted }: { list: ShoppingList; highlighted?: boolean }) {
   const { t, i18n } = useTranslation();
   const theme = useAppTheme();
-  const bought = list.items.filter((i) => i.bought).length;
-  const total = list.items.length;
+  const { bought, total } = listCounts(list);
   const done = total > 0 && bought === total;
   const fg = highlighted ? theme.colors.onPrimaryContainer : theme.colors.onSurface;
   const muted = highlighted ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant;

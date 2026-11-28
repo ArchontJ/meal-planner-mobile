@@ -74,7 +74,19 @@
       "pendingWarning_one": "Przepis {{names}} ma składniki do uzupełnienia – nie ma ich na liście.",
       "pendingWarning_few": "Przepisy {{names}} mają składniki do uzupełnienia – nie ma ich na liście.",
       "pendingWarning_many": "Przepisy {{names}} mają składniki do uzupełnienia – nie ma ich na liście.",
-      "pendingWarning_other": "Przepisy {{names}} mają składniki do uzupełnienia – nie ma ich na liście."
+      "pendingWarning_other": "Przepisy {{names}} mają składniki do uzupełnienia – nie ma ich na liście.",
+      "fromPlan": "Z planu: {{amount}}",
+      "toBuy": "Do kupienia",
+      "amountInvalid": "Podaj ilość większą od 0 (maks. 100 kg).",
+      "restore": "Przywróć ilość z planu",
+      "edited": "zmieniona ilość",
+      "newItem": "Nowa pozycja",
+      "addItem": "Dodaj pozycję",
+      "itemName": "Nazwa",
+      "itemAmount": "Ilość (opcjonalnie)",
+      "itemAmountPlaceholder": "np. 1 opak.",
+      "deleteItem": "Usuń pozycję",
+      "longPressHint": "Przytrzymaj ilość, żeby ją zmienić."
     },
     "offline": "Brak połączenia – pokazuję zapisane dane. Odświeżą się po odzyskaniu połączenia.",
     "scan": {

@@ -68,7 +68,19 @@
       "emptyBody": "Create a list from planned meals – amounts add up the same way as on the desktop.",
       "localNote": "Lists are saved only on this phone.",
       "pendingWarning_one": "Recipe {{names}} has ingredients to complete – they are not on the list.",
-      "pendingWarning_other": "Recipes {{names}} have ingredients to complete – they are not on the list."
+      "pendingWarning_other": "Recipes {{names}} have ingredients to complete – they are not on the list.",
+      "fromPlan": "From the plan: {{amount}}",
+      "toBuy": "To buy",
+      "amountInvalid": "Enter an amount above 0 (at most 100 kg).",
+      "restore": "Restore the amount from the plan",
+      "edited": "amount changed",
+      "newItem": "New item",
+      "addItem": "Add item",
+      "itemName": "Name",
+      "itemAmount": "Amount (optional)",
+      "itemAmountPlaceholder": "1 pack",
+      "deleteItem": "Delete item",
+      "longPressHint": "Press and hold an amount to change it."
     },
     "offline": "Offline – showing saved data. It refreshes when the connection is back.",
     "scan": {

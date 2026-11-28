@@ -83,6 +83,9 @@ export default function NewShoppingListScreen() {
       excludedMealIds: excludedIds,
       persons: people,
       items: editing ? refreshItems(editing.items, items) : items,
+      // Changing the meals keeps the user's own amounts and typed-in lines.
+      overrides: editing?.overrides,
+      manualItems: editing?.manualItems,
       createdAt: editing?.createdAt ?? now,
       updatedAt: now,
     };

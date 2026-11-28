@@ -2,21 +2,15 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Share, View } from "react-native";
-import { Button, Checkbox, Dialog, IconButton, Menu, Portal, ProgressBar, Text } from "react-native-paper";
+import { Button, Checkbox, Dialog, Icon, IconButton, Menu, Portal, ProgressBar, Text } from "react-native-paper";
 import { HeaderTitle } from "@/components/HeaderTitle";
-import {
-  aggregateShopping,
-  formatAmount,
-  googleKeepText,
-  refreshItems,
-  shoppingListText,
-  sortShoppingItems,
-  type ShoppingItem,
-} from "@/features/shopping/aggregate";
+import { aggregateShopping, refreshItems } from "@/features/shopping/aggregate";
 import { useCategoryInfo, useShoppingSource } from "@/features/shopping/api";
 import { fingerprint, rangeLabel, useMyLists } from "@/features/shopping/helpers";
+import { AmountSheet, ManualItemSheet } from "@/features/shopping/ItemSheets";
 import { PendingWarning } from "@/features/shopping/PendingWarning";
-import { useShoppingStore } from "@/features/shopping/store";
+import { fullText, keepText, listRows, rowAmount, type ListRow } from "@/features/shopping/rows";
+import { useShoppingStore, type ManualItem } from "@/features/shopping/store";
 import { useAuth } from "@/lib/auth";
 import { useAppTheme } from "@/theme/theme";
 
@@ -27,11 +21,14 @@ export default function ShoppingListScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = useAuth((s) => s.session?.user.id)!;
   const list = useMyLists().find((l) => l.id === id);
-  const { save, remove, setBought } = useShoppingStore();
+  const { save, remove, setBought, setOverride, saveManual, removeManual } = useShoppingStore();
   const categories = useCategoryInfo();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showBought, setShowBought] = useState(false);
+  const [amountRow, setAmountRow] = useState<ListRow | null>(null);
+  // null = closed; { item: null } = a new line.
+  const [manualEdit, setManualEdit] = useState<{ item: ManualItem | null } | null>(null);
 
   // Recompute from the current plan to notice changes made since (needs a connection).
   const source = useShoppingSource(list?.from ?? "", list?.to ?? "", Boolean(list));
@@ -49,12 +46,12 @@ export default function ShoppingListScreen() {
   }
 
   const lang = i18n.language;
-  const amount = (g: number) => formatAmount(g, lang);
-  // Re-sort with today's category order and names (they may have changed on the desktop).
-  const items = sortShoppingItems(
-    list.items.map((i) => ({ ...i, categoryName: categories.get(i.categoryId)?.name ?? i.categoryName })),
-    categories,
-  );
+  // Plan items with the user's amounts plus typed-in lines, in today's category order and names.
+  const items = listRows(list, categories);
+  const editAmount = (row: ListRow) => {
+    if (row.kind === "plan") setAmountRow(row);
+    else setManualEdit({ item: list.manualItems?.find((m) => m.id === row.id) ?? null });
+  };
   const toBuy = items.filter((i) => !i.bought);
   const bought = items.filter((i) => i.bought);
   const groups = groupByCategory(toBuy);
@@ -81,7 +78,7 @@ export default function ShoppingListScreen() {
             <View style={{ flexDirection: "row" }}>
               <IconButton
                 icon="share-variant-outline"
-                onPress={() => share(googleKeepText(items, amount))}
+                onPress={() => share(keepText(items, lang))}
                 accessibilityLabel={t("mobile.shopping.share")}
               />
               <Menu
@@ -111,7 +108,7 @@ export default function ShoppingListScreen() {
                   title={t("mobile.shopping.shareFull")}
                   onPress={() => {
                     setMenuOpen(false);
-                    share(shoppingListText(items, amount));
+                    share(fullText(items, lang));
                   }}
                 />
                 <Menu.Item
@@ -168,10 +165,25 @@ export default function ShoppingListScreen() {
               {category}
             </Text>
             {groupItems.map((item) => (
-              <ItemRow key={item.productId} item={item} amount={amount(item.grams)} onToggle={() => setBought(userId, list.id, item.productId, true)} />
+              <ItemRow
+                key={item.id}
+                item={item}
+                amount={rowAmount(item, lang)}
+                onToggle={() => setBought(userId, list.id, item.id, true)}
+                onEditAmount={() => editAmount(item)}
+              />
             ))}
           </View>
         ))}
+
+        <Button mode="text" icon="plus" onPress={() => setManualEdit({ item: null })} style={{ alignSelf: "flex-start" }}>
+          {t("mobile.shopping.addItem")}
+        </Button>
+        {items.length > 0 && (
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t("mobile.shopping.longPressHint")}
+          </Text>
+        )}
 
         {bought.length > 0 && (
           <>
@@ -188,11 +200,41 @@ export default function ShoppingListScreen() {
             </Pressable>
             {showBought &&
               bought.map((item) => (
-                <ItemRow key={item.productId} item={item} amount={amount(item.grams)} onToggle={() => setBought(userId, list.id, item.productId, false)} />
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  amount={rowAmount(item, lang)}
+                  onToggle={() => setBought(userId, list.id, item.id, false)}
+                  onEditAmount={() => editAmount(item)}
+                />
               ))}
           </>
         )}
       </ScrollView>
+
+      <AmountSheet
+        key={amountRow?.id ?? "closed"}
+        row={amountRow}
+        onSave={(grams) => {
+          if (amountRow) setOverride(userId, list.id, amountRow.id, grams);
+          setAmountRow(null);
+        }}
+        onClose={() => setAmountRow(null)}
+      />
+      <ManualItemSheet
+        key={manualEdit ? (manualEdit.item?.id ?? "new") : "closed"}
+        visible={manualEdit !== null}
+        item={manualEdit?.item ?? null}
+        onSave={(item) => {
+          saveManual(userId, list.id, item);
+          setManualEdit(null);
+        }}
+        onDelete={() => {
+          if (manualEdit?.item) removeManual(userId, list.id, manualEdit.item.id);
+          setManualEdit(null);
+        }}
+        onClose={() => setManualEdit(null)}
+      />
 
       <Portal>
         <Dialog visible={confirmDelete} onDismiss={() => setConfirmDelete(false)}>
@@ -216,7 +258,18 @@ export default function ShoppingListScreen() {
   );
 }
 
-function ItemRow({ item, amount, onToggle }: { item: ShoppingItem; amount: string; onToggle: () => void }) {
+function ItemRow({
+  item,
+  amount,
+  onToggle,
+  onEditAmount,
+}: {
+  item: ListRow;
+  amount: string;
+  onToggle: () => void;
+  onEditAmount: () => void;
+}) {
+  const { t } = useTranslation();
   const theme = useAppTheme();
   const muted = item.bought;
   return (
@@ -225,6 +278,8 @@ function ItemRow({ item, amount, onToggle }: { item: ShoppingItem; amount: strin
       style={{ flexDirection: "row", alignItems: "center", minHeight: 48 }}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: item.bought }}
+      accessibilityActions={[{ name: "longpress", label: t("mobile.shopping.toBuy") }]}
+      onAccessibilityAction={(e) => e.nativeEvent.actionName === "longpress" && onEditAmount()}
     >
       <Checkbox.Android status={item.bought ? "checked" : "unchecked"} onPress={onToggle} />
       <Text
@@ -238,15 +293,27 @@ function ItemRow({ item, amount, onToggle }: { item: ShoppingItem; amount: strin
         {item.name}
         {item.producer ? <Text style={{ color: theme.colors.onSurfaceVariant }}>{` (${item.producer})`}</Text> : null}
       </Text>
-      <Text variant="bodyLarge" style={{ color: theme.colors.onSurfaceVariant, fontVariant: ["tabular-nums"] }}>
-        {amount}
-      </Text>
+      <Pressable
+        onPress={onToggle}
+        onLongPress={onEditAmount}
+        hitSlop={8}
+        style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 8, minHeight: 40 }}
+      >
+        {item.edited && <Icon source="pencil" size={14} color={theme.colors.primary} />}
+        <Text
+          variant="bodyLarge"
+          style={{ color: item.edited ? theme.colors.primary : theme.colors.onSurfaceVariant, fontVariant: ["tabular-nums"] }}
+          accessibilityHint={item.edited ? t("mobile.shopping.edited") : undefined}
+        >
+          {amount}
+        </Text>
+      </Pressable>
     </Pressable>
   );
 }
 
-function groupByCategory(items: ShoppingItem[]): [string, ShoppingItem[]][] {
-  const groups: [string, ShoppingItem[]][] = [];
+function groupByCategory(items: ListRow[]): [string, ListRow[]][] {
+  const groups: [string, ListRow[]][] = [];
   for (const item of items) {
     const last = groups.at(-1);
     if (last && last[0] === item.categoryName) last[1].push(item);
