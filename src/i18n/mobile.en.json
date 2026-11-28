@@ -30,7 +30,17 @@
     },
     "plan": {
       "yesterday": "Yesterday",
-      "shareDay": "This day"
+      "shareDay": "This day",
+      "openCooking": "Opens the cooking view",
+      "gramsInvalid": "Enter an amount above 0 (at most {{max}} g).",
+      "removeItem": "Remove from plan",
+      "dayAfter": "After adding: {{kcal}} / {{goal}} kcal",
+      "products": "Products",
+      "offlineEdit": "Without internet the plan is read-only.",
+      "saveFailed": "Couldn't change the plan: {{message}}",
+      "changed": "Changed: {{name}}",
+      "removed": "Removed: {{name}}",
+      "undo": "Undo"
     },
     "cooking": {
       "ingredients": "Ingredients",

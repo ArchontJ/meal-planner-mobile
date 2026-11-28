@@ -30,7 +30,17 @@
     },
     "plan": {
       "yesterday": "Wczoraj",
-      "shareDay": "Ten dzień"
+      "shareDay": "Ten dzień",
+      "openCooking": "Otwiera widok gotowania",
+      "gramsInvalid": "Podaj ilość większą od 0 (maks. {{max}} g).",
+      "removeItem": "Usuń z planu",
+      "dayAfter": "Po dodaniu: {{kcal}} / {{goal}} kcal",
+      "products": "Produkty",
+      "offlineEdit": "Bez internetu plan jest tylko do odczytu.",
+      "saveFailed": "Nie udało się zmienić planu: {{message}}",
+      "changed": "Zmieniono: {{name}}",
+      "removed": "Usunięto: {{name}}",
+      "undo": "Cofnij"
     },
     "cooking": {
       "ingredients": "Składniki",
