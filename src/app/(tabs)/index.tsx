@@ -31,6 +31,9 @@ export default function PlanScreen() {
   const [date, setDate] = useState<ISODate>(today);
   const [sharing, setSharing] = useState(false);
   const online = useIsOnline();
+  // Reading is the default; the pencil in the header switches to editing (never while offline).
+  const [editOn, setEditOn] = useState(false);
+  const editMode = editOn && online;
   const { addItem, updateAmount, removeItem } = usePlanMutations();
   const [editing, setEditing] = useState<{ item: PlanItem; slotId: string; label: string; mealId: string } | null>(null);
   const [adding, setAdding] = useState<{ slotId: string; label: string } | null>(null);
@@ -128,6 +131,14 @@ export default function PlanScreen() {
                 {t("plan.today")}
               </Button>
             )}
+            <IconButton
+              icon={editMode ? "check" : "pencil-outline"}
+              mode={editMode ? "contained" : undefined}
+              selected={editMode}
+              disabled={!online}
+              onPress={() => setEditOn(!editMode)}
+              accessibilityLabel={editMode ? t("mobile.plan.editDone") : t("mobile.plan.edit")}
+            />
             <IconButton icon="share-variant-outline" onPress={() => setSharing(true)} accessibilityLabel={t("plan.share.title")} />
           </>
         }
@@ -168,7 +179,7 @@ export default function PlanScreen() {
                     key={slot.id}
                     label={label}
                     meal={meal}
-                    editable={online}
+                    editMode={editMode}
                     onOpen={() => meal && router.push({ pathname: "/meal/[id]", params: { id: meal.id, label, date } })}
                     onItemPress={(item) => meal && setEditing({ item, slotId: slot.id, label, mealId: meal.id })}
                     onAdd={() => setAdding({ slotId: slot.id, label })}

@@ -31,6 +31,8 @@
     "plan": {
       "yesterday": "Yesterday",
       "shareDay": "This day",
+      "edit": "Edit plan",
+      "editDone": "Finish editing",
       "openCooking": "Opens the cooking view",
       "gramsInvalid": "Enter an amount above 0 (at most {{max}} g).",
       "removeItem": "Remove from plan",

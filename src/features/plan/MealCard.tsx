@@ -8,20 +8,21 @@ import { formatKcal } from "@/lib/nutrition";
 import { useAppTheme } from "@/theme/theme";
 
 /**
- * One meal slot of the day. The header opens the cooking view; each item opens its sheet
- * (amount, delete); "Dodaj" adds to the meal. Empty slots are dashed. Editing is off offline.
+ * One meal slot of the day. Reading: items in one line, the whole card opens the cooking view.
+ * Edit mode: each item opens its sheet (amount, delete) and "Dodaj" adds to the meal.
+ * Empty slots are dashed.
  */
 export function MealCard({
   label,
   meal,
-  editable,
+  editMode,
   onOpen,
   onItemPress,
   onAdd,
 }: {
   label: string;
   meal: PlanMeal | undefined;
-  editable: boolean;
+  editMode: boolean;
   onOpen: () => void;
   onItemPress: (item: PlanItem) => void;
   onAdd: () => void;
@@ -34,6 +35,8 @@ export function MealCard({
     item.kind === "recipe"
       ? t("plan.portionsCount", { count: item.portions, value: formatNumber(item.portions, i18n.language, 2) })
       : formatGramsLabel(item.grams, i18n.language);
+  const itemText = (item: PlanItem) =>
+    item.kind === "recipe" ? `${item.name} · ${amount(item)}` : `${item.name} ${amount(item)}`;
 
   const add = (
     <Button
@@ -41,7 +44,6 @@ export function MealCard({
       mode="text"
       icon="plus"
       onPress={onAdd}
-      disabled={!editable}
       style={{ alignSelf: "flex-start", marginLeft: -8 }}
       accessibilityLabel={t("plan.addTo", { meal: label })}
     >
@@ -52,43 +54,70 @@ export function MealCard({
   if (!filled) {
     return (
       <View
-        style={{ borderRadius: 16, borderWidth: 1, borderStyle: "dashed", borderColor: theme.colors.outlineVariant, padding: 12, paddingBottom: 4 }}
+        style={{
+          borderRadius: 16,
+          borderWidth: 1,
+          borderStyle: "dashed",
+          borderColor: theme.colors.outlineVariant,
+          padding: 12,
+          paddingBottom: editMode ? 4 : 12,
+        }}
       >
         <Text variant="titleSmall" style={{ color: theme.colors.onSurfaceVariant }}>
           {label}
         </Text>
-        {add}
+        {editMode ? (
+          add
+        ) : (
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t("home.nothingPlanned")}
+          </Text>
+        )}
       </View>
     );
   }
 
-  return (
-    // No overflow: "hidden" here: on Android it left the card's content undrawn; the ripple has its own corners.
-    <View style={{ borderRadius: 16, backgroundColor: theme.colors.surfaceContainerLow }}>
+  const header = (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Text variant="titleSmall" style={{ flex: 1 }}>
+        {label}
+      </Text>
+      <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+        {formatKcal(meal.macros.kcal)} kcal
+      </Text>
+      {!editMode && <MaterialCommunityIcons name="chevron-right" size={18} color={theme.colors.onSurfaceVariant} />}
+    </View>
+  );
+
+  if (!editMode) {
+    return (
       <TouchableRipple
         onPress={onOpen}
         accessibilityRole="button"
         accessibilityHint={t("mobile.plan.openCooking")}
-        style={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
+        borderless
+        style={{ borderRadius: 16, backgroundColor: theme.colors.surfaceContainerLow }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 6 }}>
-          <Text variant="titleSmall" style={{ flex: 1 }}>
-            {label}
+        <View style={{ padding: 12, gap: 2 }}>
+          {header}
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={2}>
+            {meal.items.map(itemText).join(", ")}
           </Text>
-          <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            {formatKcal(meal.macros.kcal)} kcal
-          </Text>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={theme.colors.onSurfaceVariant} />
         </View>
       </TouchableRipple>
-      <View style={{ paddingHorizontal: 12, paddingBottom: 4 }}>
+    );
+  }
+
+  return (
+    <View style={{ borderRadius: 16, backgroundColor: theme.colors.surfaceContainerLow, padding: 12, paddingBottom: 4, gap: 6 }}>
+      {header}
+      <View>
         {meal.items.map((item) => (
           <Pressable
             key={item.id}
             onPress={() => onItemPress(item)}
-            disabled={!editable}
             accessibilityRole="button"
-            style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 40, borderTopWidth: 1, borderColor: theme.colors.outlineVariant }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, borderTopWidth: 1, borderColor: theme.colors.outlineVariant }}
           >
             <Text variant="bodyMedium" style={{ flex: 1 }} numberOfLines={2}>
               {item.name}
